@@ -77,14 +77,20 @@ pie <- sv %>%
                         include.lowest = TRUE)) %>%
   count(Category, .drop = FALSE) %>%
   mutate(Pct = 100 * n / sum(n),
-         ymax = cumsum(Pct), ymin = c(0, head(ymax, -1)),
-         mid = (ymin + ymax) / 2,
          Lab = sprintf("%.1f%%", Pct),
-         Inside = Pct >= 10)
+         Inside = Pct >= 5) %>%
+  # ggplot stacks the last factor level at angle 0: the wedges run
+  # >10000 -> 5000-10000 -> ... -> 50-100, so the mids follow the reversed order
+  arrange(desc(Category)) %>%
+  mutate(ymax = cumsum(Pct), ymin = c(0, head(ymax, -1)),
+         mid = (ymin + ymax) / 2)
+
+# rotate the pie so that the >10000 wedge ends at 12 o'clock (5000-10000 starts there)
+start_ang <- -2 * pi * pie$Pct[pie$Category == ">10000"] / 100
 
 pB <- ggplot(pie, aes(x = "", y = Pct, fill = Category)) +
   geom_col(width = 1, colour = "white", linewidth = 0.6) +
-  coord_polar(theta = "y", start = 0) +
+  coord_polar(theta = "y", start = start_ang) +
   geom_text(data = filter(pie, Inside), aes(y = mid, label = Lab), size = 4.2) +
   geom_text_repel(data = filter(pie, !Inside), aes(y = mid, label = Lab),
                   x = 1.45, size = 4, direction = "both", nudge_x = 0.35,
