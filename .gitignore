@@ -1,0 +1,12 @@
+# R
+.Rhistory
+.RData
+.Rapp.history
+.Rproj.user/
+# Python
+__pycache__/
+*.py[cod]
+# OS / office lock files
+.DS_Store
+Thumbs.db
+~$*
