@@ -15,7 +15,8 @@ built are described in [`raw/README.md`](raw/README.md).
 Figure4/
 ├── code/
 │   ├── 00_theme.R              shared theme, palettes, save_main()/save_panel()
-│   ├── 09_combined_figure.R    ★ assembles panels A–K -> figure/Fig4_benchmark_combined.*
+│   ├── 09_combined_figure.R    ★ assembles panels A–K -> figure/Fig4_benchmark_combined.*,
+│   │                             figure/Figure4.Pub.{pdf,png,jpg}
 │   ├── 01_prepare_data.R       lcWGS per-sample/per-site tables -> derived/panel_*.tsv
 │   ├── 06_chip_prepare.py      chip tables -> derived/chip_*.tsv
 │   ├── 14_genome_E_F.py        genome-wide DR2 bins + threshold fold -> derived/genome_*.tsv
@@ -29,7 +30,7 @@ Figure4/
 ├── tables/                     summary tables (Table_benchmark_summary.xlsx, Table_chip_summary.xlsx,
 │                               Table_S3_metric_distributions.xlsx/tsv, Table_genome_thresholds.tsv, …)
 ├── figure/                     Fig4_benchmark_combined.{pdf,png}, figure/panels/Combined_*.{pdf,png},
-│                               Figure4.Pub.jpg/.pdf (the figure)
+│                               Figure4.Pub.{pdf,png,jpg} (the figure)
 └── raw/                        README describing the per-site benchmark tables
 ```
 
@@ -53,7 +54,8 @@ Figure4/
 
 Output files (written by `save_main()` / `save_panel()`):
 
-- `figure/Fig4_benchmark_combined.pdf` and `.png` — main figure, 210 × 210 mm, 500 dpi.
+- `figure/Figure4.Pub.pdf`, `.png` and `.jpg` — the figure, 210 × 204 mm, 500 dpi.
+- `figure/Fig4_benchmark_combined.pdf` and `.png` — the same layout at 210 × 210 mm, 500 dpi.
 - `figure/panels/Combined_{A..K}_*.{pdf,png}` — the single panels.
 
 ---
@@ -68,7 +70,7 @@ Output files (written by `save_main()` / `save_panel()`):
 | E / F genome-wide set | 16,786,141 imputed sites; fold denominator = 39,133 original 40K chip sites |
 | GC | genotype concordance |
 | NRC | non-reference genotype concordance |
-| Dosage R² (B–D, F–K) | squared Pearson correlation between imputed and true allele dosages (observed accuracy; **not** Beagle DR²) |
+| Dosage R² (B–D, F–K; labelled `R²` in the figure) | squared Pearson correlation between imputed and true allele dosages (observed accuracy; **not** Beagle DR²) |
 | Beagle DR² (E, F x-axis) | Beagle v5.2 filter statistic |
 | Per-sample vs per-site | A, B, D, G, H, J = per-sample; C, F, I, K = per-site |
 
@@ -86,7 +88,10 @@ Requirements: R ≥ 4.4 (`ggplot2`, `patchwork`, `data.table`, `dplyr`, `tidyr`,
 From the `Figure4/` directory:
 
 ```bash
-# main figure A–K (about 20 s) -> figure/Fig4_benchmark_combined.{pdf,png} + figure/panels/*
+# main figure A–K (about 20 s)
+# -> figure/Fig4_benchmark_combined.{pdf,png}
+# -> figure/Figure4.Pub.{pdf,png,jpg}
+# -> figure/panels/Combined_*.{pdf,png}
 Rscript code/09_combined_figure.R
 
 # supplementary Figure S2 (lcWGS vs chip MAF spectrum)
@@ -105,3 +110,15 @@ python  code/14_genome_E_F.py      # reads raw/chip/All_DR2_type.tsv + chip_DR*_
 All scripts resolve their paths relative to their own location (`00_theme.R`
 defines `FIG_DIR`, `SRC_DIR`, `DATD`, `OUTD`, `TABD`, `RAW_DIR`), so they can be
 run from any working directory.
+
+### Colour palette
+
+- **Metrics:** GC `#0072B2` (blue), NRC `#E69F00` (amber), dosage R² `#CC79A7`
+  (magenta); the figure uses the short label `R²`.
+- **Variant class** (side bars of C / I): SNP `#1B7837`, INDEL `#D95F02`, SV `#7570B3`.
+- **Site-quality bins** (C / I): `<0.5` `#B2182B`, `0.5-0.7` `#EF8A62`,
+  `0.7-0.9` `#67A9CF`, `0.9-1` `#2166AC`.
+- **Heatmaps D / J:** yellow–green–blue ramp (`HEAT_COL`).
+- **E:** red → yellow → green ramp from low to high DR² (`colors_dr2`).
+  **F:** bars in the metric colours; the 0.90 cut-off band is neutral grey.
+- **K:** LcWGS `#4393C3`, Chip `#D6604D`.

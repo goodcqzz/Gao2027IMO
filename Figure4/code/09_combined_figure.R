@@ -146,8 +146,7 @@ prep_heat_raw <- function(file) {
 }
 
 make_heat_raw <- function(d, limits, breaks, base = 7) {
-  heatmapcols <- c("#ffffd9", "#eff8b5", "#d0ecb3", "#97d6b8", "#5dc0bf",
-                   "#30a5c2", "#1e80b8", "#2253a3", "#21318c", "#081d58")
+  heatmapcols <- HEAT_COL
   ggplot(d, aes(Metric, TruthSample, fill = Value)) +
     geom_tile(width = 1, height = 1, colour = NA) +
     scale_fill_gradientn(colors = heatmapcols, limits = limits, breaks = breaks,
@@ -157,7 +156,7 @@ make_heat_raw <- function(d, limits, breaks, base = 7) {
                                                  ticks.colour = "black",
                                                  frame.colour = "black",
                                                  frame.linewidth = 0.22)) +
-    scale_x_discrete(labels = c(GC = "GC", NRC = "NRC", Dosage_R2 = "DR\u00b2"),
+    scale_x_discrete(labels = MET_LAB,
                      expand = c(0, 0)) +
     scale_y_discrete(expand = c(0, 0), breaks = NULL) +
     labs(x = NULL, y = "Samples") +
@@ -223,7 +222,7 @@ pB <- ggplot(lc_sample, aes(Metric, Value, fill = Metric)) +
             fontface = "bold", family = "Arial") +
   facet_grid(VariantClass ~ ., switch = "y") +
   scale_fill_manual(values = MET_COL, name = NULL) +
-  scale_x_discrete(labels = c(GC = "GC", NRC = "NRC", Dosage_R2 = "DR\u00b2")) +
+  scale_x_discrete(labels = MET_LAB) +
   scale_y_continuous(limits = c(0.80, 1.03), breaks = c(0.90, 1.00),
                      labels = number_format(accuracy = 0.01)) +
   labs(x = NULL, y = "Accuracy") +
@@ -256,15 +255,15 @@ e_dat <- copy(genome_hist)
 e_dat[, bin := factor(bin, levels = c("0.0-0.1", "0.1-0.2", "0.2-0.3",
                                       "0.3-0.4", "0.4-0.5", "0.5-0.6",
                                       "0.6-0.7", "0.7-0.8", "0.8-0.9", "0.9-1.0"))]
-colors_RdYlGn <- c("#A50026", "#D73027", "#F46D43", "#FDAE61", "#FEE08B",
-                   "#D9EF8B", "#A6D96A", "#66BD63", "#1A9850", "#006837")
+colors_dr2 <- c("#A50026", "#D73027", "#F46D43", "#FDAE61", "#FEE08B",
+                "#D9EF8B", "#A6D96A", "#66BD63", "#1A9850", "#006837")
 
 pE <- ggplot(e_dat, aes(bin, n / 1e6, fill = bin)) +
   geom_col(width = 0.82, colour = "white", linewidth = 0.25) +
   geom_text(aes(label = sprintf("%.2fM\n%.1f%%", n / 1e6, pct)),
             vjust = -0.15, size = 1.55, lineheight = 0.85,
             family = "Arial", fontface = "bold") +
-  scale_fill_manual(values = setNames(colors_RdYlGn, levels(e_dat$bin)),
+  scale_fill_manual(values = setNames(colors_dr2, levels(e_dat$bin)),
                     guide = "none") +
   scale_y_continuous(limits = c(0, 4.0), breaks = seq(0, 4, 1),
                      labels = number_format(accuracy = 1),
@@ -293,7 +292,7 @@ g_all[, FoldY := Fold / FOLD_MAX]
 
 pF <- ggplot(g_bar, aes(Threshold_f, Value, fill = Metric)) +
   annotate("rect", xmin = 2.55, xmax = 3.45, ymin = 0, ymax = 1.0,
-           fill = "#E31A1C", alpha = 0.06, colour = NA) +
+           fill = "#8C8C8C", alpha = 0.14, colour = NA) +
   geom_col(position = position_dodge(width = 0.74), width = 0.68,
            colour = "black", linewidth = 0.18) +
   geom_line(data = g_all, aes(Threshold_f, FoldY, group = 1),
@@ -366,7 +365,7 @@ pH <- ggplot(ch_long, aes(Metric, Value, fill = Metric)) +
             fontface = "bold", family = "Arial") +
   facet_grid(VariantClass ~ ., switch = "y") +
   scale_fill_manual(values = MET_COL, name = NULL) +
-  scale_x_discrete(labels = c(GC = "GC", NRC = "NRC", Dosage_R2 = "DR\u00b2")) +
+  scale_x_discrete(labels = MET_LAB) +
   scale_y_continuous(limits = c(0.55, 1.03), breaks = c(0.80, 1.00),
                      labels = number_format(accuracy = 0.01)) +
   labs(x = NULL, y = "Accuracy") +
@@ -412,8 +411,7 @@ pK <- ggplot(ch_comp_long, aes(VariantClass, Value, fill = Platform)) +
             size = 1.9, family = "Arial", fontface = "bold") +
   facet_wrap(~ Metric, nrow = 1,
              labeller = labeller(Metric = as_labeller(MET_LAB))) +
-  scale_fill_manual(values = c(LcWGS = "#4393C3", Chip = "#D6604D"), name = NULL,
-                    labels = c(LcWGS = "LcWGS", Chip = "Chip (DR\u00b2\u22650.9)")) +
+  scale_fill_manual(values = c(LcWGS = "#4393C3", Chip = "#D6604D"), name = NULL) +
   scale_y_continuous(breaks = seq(0.75, 1.00, 0.05),
                      labels = number_format(accuracy = 0.01),
                      expand = c(0, 0)) +
@@ -444,12 +442,15 @@ KKKKKKKKKKKKKKKKKKKKKKKKKK
 "
 fig <- pA + pB + pC + pD + pE + pF + pG + pH + pI + pJ + pK +
   plot_layout(design = design, heights = c(1.48, 1.00, 1.48, 0.92)) +
-  plot_annotation(tag_levels = "A") &
+  plot_annotation(tag_levels = "A", tag_prefix = "(", tag_suffix = ")") &
   theme(plot.tag = element_text(family = "Arial", face = "bold", size = 11,
                                 colour = "black"),
         plot.tag.position = c(0.005, 0.995))
 
 save_main(fig, "Fig4_benchmark_combined", 210, 210, dpi = 500)
+save_main(fig, "Figure4.Pub", 210, 204, dpi = 500)
+ggsave(file.path(OUTD, "Figure4.Pub.jpg"), fig, width = 210, height = 204,
+       units = "mm", dpi = 500, device = ragg::agg_jpeg, quality = 95, bg = "white")
 
 save_panel(pA, "Combined_A_lcWGS_curves", 88.8, 63)
 save_panel(pB, "Combined_B_lcWGS_boxes", 32.3, 63)

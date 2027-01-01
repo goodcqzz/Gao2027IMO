@@ -1,8 +1,7 @@
 # =============================================================================
 # 00_theme.R  --  shared theme, palettes and output helpers
 # Benchmark figure for ChickenSVA lcWGS imputation (chr5, v8.8)
-# Style follows the house R theme used in session-356ce74d
-# (bold black Arial, white panel, thin black border, no grid).
+# Style: bold black Arial, white panel, thin black border, no grid.
 # =============================================================================
 suppressMessages({
   library(ggplot2)
@@ -39,17 +38,19 @@ dir.create(TABD, showWarnings = FALSE, recursive = TRUE)
 CLASS  <- c("SNP", "INDEL", "SV")
 METRIC <- c("GC", "NRC", "Dosage_R2")
 BIN_LAB <- c("<0.5", "0.5-0.7", "0.7-0.9", "0.9-1")
-MET_LAB <- c(GC = "GC", NRC = "NRC", Dosage_R2 = "Dosage R\u00b2")
+MET_LAB <- c(GC = "GC", NRC = "NRC", Dosage_R2 = "R\u00b2")
 
 # ---- palettes ---------------------------------------------------------------
-# metric colours: GC green, correlation blue,
-# r2 red. NRC takes the place of the old Pearson correlation.
-MET_COL <- c(GC = "#4DAF4A", NRC = "#2171B5", Dosage_R2 = "#E31A1C")
+# metric colours: GC blue, NRC amber, dosage R2 magenta
+MET_COL <- c(GC = "#0072B2", NRC = "#E69F00", Dosage_R2 = "#CC79A7")
 # variant-class colours (Dark2-like; used where class, not metric, is the colour)
 CLS_COL <- c(SNP = "#1B7837", INDEL = "#D95F02", SV = "#7570B3")
 # site-quality bins: red -> orange -> light blue -> deep blue
 BIN_COL <- c("<0.5" = "#B2182B", "0.5-0.7" = "#EF8A62",
              "0.7-0.9" = "#67A9CF", "0.9-1" = "#2166AC")
+# yellow-green-blue ramp for the D/J heatmaps
+HEAT_COL <- c("#ffffd9", "#eff8b5", "#d0ecb3", "#97d6b8", "#5dc0bf",
+              "#30a5c2", "#1e80b8", "#2253a3", "#21318c", "#081d58")
 
 INK <- "black"
 GRY <- "#8C8C8C"
