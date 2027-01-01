@@ -23,8 +23,7 @@ Figure3/
 ├── source_data/
 │   ├── Final_SV_stats.xlsx         SV 43,384 / INDEL 1,366,863 / SNP 16,035,764   [A]
 │   ├── SV_maf_bins.tsv, Indel_maf_bins.tsv, SNP_maf_bins.tsv                     [B]
-│   ├── Final_Chr_variant.xlsx      per-chromosome SNP / INDEL counts (1–39, W, Z) [C]
-│   ├── SV_chr_counts.tsv           per-chromosome counts of the 43,384-SV set     [C]
+│   ├── Final_Chr_variant.xlsx      per-chromosome SNP / INDEL / SV counts (1–39, W, Z) [C]
 │   └── pop/
 │       ├── breed_NJ_tree.nwk       78-breed neighbour-joining tree (Newick)       [D]
 │       ├── tree_anno_iTOL.txt      iTOL TREE_COLORS dataset (breed → colour → group) [D]
@@ -45,7 +44,7 @@ Figure3/
 |---|---|---|---|
 | **A** | Variant types in the CCRP — Nightingale (rose) chart, sector radius = log10(count): SNP 91.92 %, INDEL 7.83 %, SV 0.25 % | `p3A` | `Final_SV_stats.xlsx` |
 | **B** | Percentage of each variant type across ten MAF bins (0–0.05 … 0.45–0.5) | `p3B` | `SV/Indel/SNP_maf_bins.tsv` |
-| **C** | Count per chromosome (log10 scale) for INDEL, SNP and SV (chromosomes 1–39, W, Z); SNP and INDEL from `Final_Chr_variant.xlsx`, SV counts of the 43,384-SV set from `SV_chr_counts.tsv` | `p3C` | `Final_Chr_variant.xlsx`, `SV_chr_counts.tsv` |
+| **C** | Count per chromosome (log10 scale) for INDEL, SNP and SV (chromosomes 1–39, W, Z) | `p3C` | `Final_Chr_variant.xlsx` |
 | **D** | Circular neighbour-joining tree of the 78 breeds; branches and outer breed ring coloured by group (Native, Com_Bro, Com_Fan, Com_Dual, Com_lay, Wild) | iTOL (figure); `pD` — ggtree drawing, `figure/Fig3D_breed_tree.*` | `pop/breed_NJ_tree.nwk`, `pop/tree_anno_iTOL.txt`, `pop/2063_pop_info.xlsx` |
 | **E** | PCA of the 2,063 samples (PC1 16.59 %, PC2 10.57 %), nine groups | `pE` | `pop/2063_pca.eigenvec`, `pop/2063_pca.eigenval` |
 | **F** | ADMIXTURE ancestry proportions, K = 2–6; samples ordered Wild → Native → Com_lay → Com_Fan → Com_Dual → Com_Bro, breed boundaries dotted | `pF` | `pop/Q/*.Q`, `pop/pop.sort.tsv` |
@@ -53,8 +52,7 @@ Figure3/
 ## Checks built into the scripts
 
 - Counts: SV 43,384; INDEL 1,366,863; SNP 16,035,764; MAF-bin totals equal the type
-  totals; first MAF bin (0–0.05): SNP 25.5 %, INDEL 32.1 %, SV 20.7 %; the SV
-  per-chromosome counts sum to 43,384.
+  totals; first MAF bin (0–0.05): SNP 25.5 %, INDEL 32.1 %, SV 20.7 %.
 - Tree: 78 tips, identical to the 78 breed codes of `2063_pop_info.xlsx`.
 - PCA variance from `2063_pca.eigenval`: PC1 16.59 %, PC2 10.57 %.
 - `pop.sort.tsv`: Com_Bro 153, Com_Dual 214, Com_Fancy 43, Com_lay 100, Native 1,477,

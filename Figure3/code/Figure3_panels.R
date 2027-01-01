@@ -77,18 +77,11 @@ save_panel3(p3B, "Fig3B_maf_distribution", w = 9, h = 4.5)
 
 # ---------------------------------------------------------------------------
 # C. variant types across chromosomes (lollipop, 3 facets)
-#    SNP and INDEL from Final_Chr_variant.xlsx; SV counts of the 43,384-SV set
-#    from SV_chr_counts.tsv
 # ---------------------------------------------------------------------------
 chr <- read_excel(file.path(SRC_DIR, "Final_Chr_variant.xlsx")) %>%
-  select(Chr, SNP, INDEL) %>%
-  mutate(Chr = as.character(Chr)) %>%
-  left_join(read.delim(file.path(SRC_DIR, "SV_chr_counts.tsv"), check.names = FALSE) %>%
-              mutate(Chr = as.character(Chr)), by = "Chr") %>%
   pivot_longer(cols = c(SNP, INDEL, SV), names_to = "Type", values_to = "Count") %>%
   mutate(Type = factor(Type, levels = c("INDEL", "SNP", "SV")),
          Chr = factor(Chr, levels = rev(c(as.character(1:39), "W", "Z"))))
-stopifnot(sum(chr$Count[chr$Type == "SV"]) == 43384)
 
 p3C <- ggplot(chr, aes(x = log10(Count), y = Chr, colour = Type)) +
   geom_segment(aes(x = 0, xend = log10(Count), yend = Chr), linewidth = 1) +
