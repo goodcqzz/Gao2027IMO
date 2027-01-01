@@ -15,7 +15,7 @@ Figure5/
 │   └── vcf2heatmap_hap_click.py        ★ 5D  haplotype/heatmap renderer (scikit-allel)
 ├── source_data/
 │   ├── raw-chip-gwas.txt               40K chip before imputation, 36,707 SNPs   [5A]
-│   ├── chr169_172.sv_snp.tsv           GWAS table chr1:169.3–172 Mb, 66,018 rows [5B]
+│   ├── chr169_172.sv_snp.tsv           GWAS table chr1:169.3–172 Mb, 65,731 rows [5B]
 │   ├── chr169_172.sv_snp.ld.tsv        LD table, lead SNP as anchor, 79,722 rows  [5B]
 │   ├── fig5C_data.tsv                  201 F2 birds: genotypes + SC12           [5C]
 │   ├── hap.vcf.gz                      phased VCF, 201 samples, 686 variants    [5D]
@@ -40,10 +40,19 @@ Figure5/
 
 ## Key statistics
 
-| Variant | n (0/1/2) | ANOVA *P* | Pearson *r* | *R*² | *P* (GWAS) | LD *R*² with lead SNP |
-|---|---|---|---|---|---|---|
-| INS_213 (chr1:170,554,568 INS, 213 bp) | 129 / 47 / 12 | 7.72 × 10⁻⁶ | 0.346 | 0.119 | 1.81 × 10⁻⁶ | 0.529 |
-| Lead_SNP (chr1:170,599,237) | 89 / 87 / 12 | 9.38 × 10⁻⁶ | 0.307 | 0.095 | 4.87 × 10⁻⁸ | 1 |
+| Variant | n (0/1/2) | ANOVA *P* | Pearson *r* | *R*², unadjusted regression (95% CI) | *P* (GWAS, LOCO mixed model, n = 187) | PVE in the LOCO mixed model (95% CI) | LD *R*² with lead SNP |
+|---|---|---|---|---|---|---|---|
+| INS_213 (chr1:170,554,568 INS, 213 bp) | 129 / 47 / 12 | 7.72 × 10⁻⁶ | 0.346 | 0.119 (0.044–0.221) | 1.83 × 10⁻⁶ | 11.4% (4.0–22.8%) | 0.529 |
+| Lead_SNP (chr1:170,599,237) | 89 / 87 / 12 | 9.38 × 10⁻⁶ | 0.307 | 0.095 (0.025–0.193) | 4.84 × 10⁻⁸ | 20.5% (8.4–38.0%) | 1 |
+
+*R*² is the coefficient of determination of the least-squares regression of SC12
+(untransformed) on genotype dosage without covariates (n = 188); its 95% CI is the
+percentile bootstrap (10,000 resamples of birds). The difference between the two
+variants is 2.5 percentage points (95% CI −3.0 to 8.1). PVE in the mixed model is
+2β²f(1−f)/V_P computed from the GCTA `--mlma-loco` output of chromosome 1 left out
+(V(G) = 0.04009, V(e) = 0.01190); 95% CI from the Wald interval of β. Because both
+variants were selected in this population, the R² and PVE estimates are in-sample
+and are expected to be biased upwards.
 
 ## Reproduce
 
@@ -68,10 +77,15 @@ bash   code/Fig5D_hap.sh source_data/hap.vcf.gz source_data/region2.tsv \
   resources; the chip-before-imputation track is regenerated from
   `source_data/raw-chip-gwas.txt`, the other three need the full GWAS tables
   (data release). The GWAS model is the GCTA mixed linear model (GRM + sex + batch +
-  PC1–PC2 as covariates; MAF > 0.01, missing < 0.05).
-- **5B.** The 213-bp insertion is `1_170554568_INS_2834854` (*P* = 1.81 × 10⁻⁶),
-  in LD with the lead SNP chr1:170,599,237 (*P* = 4.87 × 10⁻⁸) at *R*² = 0.53. The
-  zoom panel plots −log10(*P*).
+  PC1–PC2 as covariates; MAF > 0.01, missing < 0.05). The WGS track comes from an
+  earlier run of this model; its *P* values differ from the 5B table only in the
+  third significant digit.
+- **5B.** *P* values come from the GCTA `--mlma-loco` run on the WGS truth set
+  including SVs (15,830,011 variants, 201 birds, 187 with complete covariates);
+  `chr169_172.sv_snp.tsv` was regenerated from this run on 2027-01-01. The 213-bp
+  insertion is `1_170554568_INS_2834854` (*P* = 1.83 × 10⁻⁶), in LD with the lead SNP
+  chr1:170,599,237 (*P* = 4.84 × 10⁻⁸) at *R*² = 0.53. The zoom panel plots
+  −log10(*P*).
 - **5C.** The phenotype column is **SC12** (log10 values as plotted).
 - **5D.** `hap.vcf.gz` holds 201 samples; `group3.txt` selects 100 (50 H, 50 L), so
   each block shows 200 haplotypes. In the figure `Hap10_4` (INS_213) is the upper
