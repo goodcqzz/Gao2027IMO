@@ -34,8 +34,18 @@ LEN_COL <- c(
   ">10000"    = "#4575b4"
 )
 
-# annotation bar gradient (light green -> deep blue)
-ANNO_GRAD <- c("#D4E5D9", "#81B29A", "#6E7285", "#3D405B")
+# annotation palette
+ANNO_COL <- c(
+  "INTRON"      = "#3D405B",
+  "DOWNSTREAM"  = "#81B29A",
+  "UPSTREAM"    = "#81B29A",
+  "INTERGENIC"  = "#EAAE9C",
+  "EXON"        = "#E07A5F",
+  "GENE"        = "#D4A373",
+  "TRANSCRIPT"  = "#A3C9B8",
+  "UTR_3_PRIME" = "#9C89B8",
+  "UTR_5_PRIME" = "#B3D1BE"
+)
 
 theme_fig2 <- function(base_size = 11) {
   theme_bw(base_size = base_size) +

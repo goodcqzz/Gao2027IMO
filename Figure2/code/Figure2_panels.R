@@ -131,22 +131,26 @@ save_panel2(pC + labs(tag = "C") &
             "Fig2C_length_cumulative", w = 6.6, h = 3.6)
 
 # ---------------------------------------------------------------------------
-# D. genomic annotation of SVs: one count per SV (most severe effect), n = 43,384
+# D. genomic annotation of SVs
 # ---------------------------------------------------------------------------
-anno <- read.delim(file.path(SRC_DIR, "SV_annotation.variant_level.tsv"),
-                   check.names = FALSE) %>%
-  mutate(Pct = 100 * Count / sum(Count),
-         Category = factor(Category, levels = rev(Category)))
-stopifnot(sum(anno$Count) == 43384)
+anno <- read_excel(file.path(SRC_DIR, "Final.SV.anno.xlsx")) %>%
+  mutate(Percent = 100 * Percentage,
+         Label = recode(Type,
+                        INTRON = "Intron", DOWNSTREAM = "Downstream",
+                        UPSTREAM = "Upstream", INTERGENIC = "Intergenic",
+                        EXON = "Exon", GENE = "Gene", TRANSCRIPT = "Transcript",
+                        UTR_3_PRIME = "3'-UTR", UTR_5_PRIME = "5'-UTR",
+                        .default = Type)) %>%
+  arrange(Percent) %>%
+  mutate(Label = factor(Label, levels = Label))
 
-pD <- ggplot(anno, aes(x = Pct, y = Category, fill = Pct)) +
-  geom_col(width = 0.72, colour = "grey25", linewidth = 0.25) +
-  geom_text(aes(label = sprintf("%.1f", Pct)), hjust = -0.25, size = 3.6,
-            colour = "grey15") +
-  scale_fill_gradientn(colours = ANNO_GRAD,
-                       guide = "none") +
-  scale_x_continuous(limits = c(0, 47), expand = expansion(mult = c(0, 0.02))) +
-  labs(x = "Percentage (%)", y = NULL) +
+pD <- ggplot(anno, aes(x = Label, y = Percent, fill = Type)) +
+  geom_col(width = 0.72) +
+  geom_text(aes(label = sprintf("%.1f%%", Percent)), hjust = -0.15, size = 3.6) +
+  coord_flip() +
+  scale_fill_manual(values = ANNO_COL, guide = "none") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.16))) +
+  labs(x = NULL, y = "Percentage (%)") +
   theme_fig2(11) +
   theme(axis.ticks.y = element_blank())
 save_panel2(pD + labs(tag = "D") &
