@@ -55,5 +55,4 @@ the genotype panel behind Figure 3F, and the editable Illustrator artwork.
 
 If you use these scripts or data, please cite:
 
-Gao C., et al. (2027) ChickenSVA: intelligent agent for chicken SV imputation and
-functional annotation. *iMetaOmics*.
+Gao C., et al. (2027) ChickenSVA is an artificial intelligence agent to impute and interpret chicken structural variants. *iMetaOmics*.
