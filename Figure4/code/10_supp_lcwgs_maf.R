@@ -1,6 +1,6 @@
 # =============================================================================
-# 10_supp_lcwgs_maf.R  --  supplementary MAF figure, lcWGS (v8.7) and chip
-# A  lcWGS MAF-stratified accuracy (chr5_v8.7.maf_summary.tsv)
+# 10_supp_lcwgs_maf.R  --  supplementary MAF figure, lcWGS and chip
+# A  lcWGS MAF-stratified accuracy (chr5.maf_summary_6bins.tsv)
 # B  chip DR2>=0.90 MAF-stratified accuracy (same 0.05/0.1 bins)
 # No retained/threshold panel in this supplement.
 # =============================================================================
@@ -11,7 +11,7 @@ CODE_DIR <- local({
 source(file.path(CODE_DIR, "00_theme.R"))
 setwd(FIG_DIR)
 
-lc_maf <- fread(file.path(SRC_DIR, "summaries", "chr5_v8.7.maf_summary.tsv"))
+lc_maf <- fread(file.path(SRC_DIR, "summaries", "chr5.maf_summary_6bins.tsv"))
 ch_maf <- fread(file.path(DATD, "chip_maf_summary.tsv"))
 
 maf_levels <- c("0-0.05", "0.05-0.1", "0.1-0.2", "0.2-0.3", "0.3-0.4", "0.4-0.5")
@@ -58,8 +58,8 @@ plot_maf <- function(d, title, base = 8) {
                                                      fill = unname(CLS_COL))))
 }
 
-pA <- plot_maf(lc_long, title = "LcWGS (v8.7)")
-pB <- plot_maf(ch_long, title = "Chip (DR\u00b2\u22650.90, v8.7)")
+pA <- plot_maf(lc_long, title = "LcWGS")
+pB <- plot_maf(ch_long, title = "Chip (DR\u00b2\u22650.90)")
 
 fig <- pA / pB +
   plot_layout(heights = c(1, 1)) +
@@ -69,4 +69,4 @@ fig <- pA / pB +
         plot.tag.position = c(0.005, 0.995))
 
 save_main(fig, "FigS2_MAF_lcWGS_chip", 180, 170, dpi = 500)
-cat("MAF supplement saved (v8.7 lcWGS)\n")
+cat("MAF supplement saved\n")

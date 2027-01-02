@@ -1,10 +1,10 @@
 # =============================================================================
 # 01_prepare_data.R  --  derive every panel's data from the benchmark tables
-# Inputs : chr5_v8.8.{sv,indel,snp}.per_sample.tsv
-#          chr5_v8.8.{sv,indel,snp}.per_site.tsv
-#          chr5_v8.8.maf_summary.tsv
-#          chr5_v8.8.retention_summary.tsv
-# Outputs: data/panel_*.tsv and data/table_overall.tsv
+# Inputs : chr5.{sv,indel,snp}.per_sample.tsv
+#          chr5.{sv,indel,snp}.per_site.tsv
+#          chr5.maf_summary.tsv
+#          chr5.retention_summary.tsv
+# Outputs: derived/panel_*.tsv and derived/table_overall.tsv
 # =============================================================================
 CODE_DIR <- local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -17,7 +17,7 @@ setwd(FIG_DIR)
 # 1. per-sample table (201 samples x 3 variant classes)
 # ---------------------------------------------------------------------------
 ps <- rbindlist(lapply(c("sv", "indel", "snp"), function(v) {
-  fread(file.path(SRC_DIR, "per_sample", sprintf("chr5_v8.8.%s.per_sample.tsv", v)))
+  fread(file.path(SRC_DIR, "per_sample", sprintf("chr5.%s.per_sample.tsv", v)))
 }), use.names = TRUE)
 ps[, VariantClass := factor(VariantClass, levels = CLASS)]
 stopifnot(nrow(ps) == 603, uniqueN(ps$TruthSample) == 201)
@@ -53,7 +53,7 @@ dat_sample <- ps_long
 # 2. per-site table (779,004 benchmarked sites)
 # ---------------------------------------------------------------------------
 site <- rbindlist(lapply(c("sv", "indel", "snp"), function(v) {
-  fread(file.path(RAW_DIR, sprintf("chr5_v8.8.%s.per_site.tsv", v)),
+  fread(file.path(RAW_DIR, sprintf("chr5.%s.per_site.tsv", v)),
         select = c("VariantClass", "GC", "Dosage_R2", "NRC"))
 }), use.names = TRUE)
 site[, VariantClass := factor(VariantClass, levels = CLASS)]
@@ -108,7 +108,7 @@ dat_thresh <- rbindlist(lapply(CLASS, function(cl) {
 dat_thresh[, VariantClass := factor(VariantClass, levels = CLASS)]
 
 # Panel F: MAF-stratified means from the provided summary
-maf <- fread(file.path(SRC_DIR, "summaries", "chr5_v8.8.maf_summary.tsv"))
+maf <- fread(file.path(SRC_DIR, "summaries", "chr5.maf_summary.tsv"))
 maf <- maf[VariantClass %in% CLASS & N_variants > 0]
 bin_mid <- c("0.01-0.02" = 0.015, "0.02-0.05" = 0.035, "0.05-0.1" = 0.075,
              "0.1-0.2" = 0.15, "0.2-0.4" = 0.30, "0.4-0.5" = 0.45)
@@ -123,7 +123,7 @@ dat_maf <- maf %>%
 # ---------------------------------------------------------------------------
 # 3. overall summary table (pooled site-level values + per-sample means)
 # ---------------------------------------------------------------------------
-ret <- fread(file.path(SRC_DIR, "summaries", "chr5_v8.8.retention_summary.tsv"))
+ret <- fread(file.path(SRC_DIR, "summaries", "chr5.retention_summary.tsv"))
 ps_mean <- ps_long %>%
   group_by(VariantClass, Metric) %>%
   summarise(SampleMean = mean(Value), SampleSD = sd(Value),

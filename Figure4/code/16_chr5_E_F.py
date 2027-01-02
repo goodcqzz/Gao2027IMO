@@ -3,7 +3,7 @@
 # E: chr5 imputed sites (denominator = all chr5 imputed sites, 1,079,261)
 # F: retained chr5 sites / 2,322 chr5 sites of the Shennong 1 40K chip (G7b);
 #    accuracy from the chr5 truth-overlap benchmark
-#    (chip_DR*_v8.7.retention_summary.tsv)
+#    (chip_DR*.retention_summary.tsv)
 # =============================================================================
 import os
 import numpy as np
@@ -57,7 +57,7 @@ hist.to_csv(os.path.join(DATD, "chr5_dr2_hist.tsv"), sep="\t", index=False)
 
 rows = []
 for t in THRESHOLDS:
-    ret = pd.read_csv(os.path.join(CHIP, f"chip_DR{TAGS[t]}_v8.7.retention_summary.tsv"),
+    ret = pd.read_csv(os.path.join(CHIP, f"chip_DR{TAGS[t]}.retention_summary.tsv"),
                       sep="\t")
     r = ret[ret.VariantClass == "ALL"].iloc[0]
     rows.append({

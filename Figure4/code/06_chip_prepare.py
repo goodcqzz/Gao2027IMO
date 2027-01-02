@@ -1,7 +1,7 @@
 # =============================================================================
 # 06_chip_prepare.py  --  chip (Beagle v5.2) benchmark tables
 # Inputs : 01.benchmark_11.16_chip/All_DR2_type.tsv  (chr5 subset: 1,079,261 sites)
-#          chip_DR{0.8,0.85,0.9,0.95}_v8.7.*.tsv
+#          chip_DR{0.8,0.85,0.9,0.95}.*.tsv
 # Outputs: data/chip_*.tsv
 # =============================================================================
 import os
@@ -12,7 +12,7 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIG_DIR = os.path.dirname(HERE)
 RAW = os.path.join(FIG_DIR, "raw")          # large raw benchmark tables (see raw/README.md)
-CHIP = os.path.join(RAW, "chip")            # All_DR2_type.tsv, chip_DR{0.8,0.85,0.9,0.95}_v8.7.*
+CHIP = os.path.join(RAW, "chip")            # All_DR2_type.tsv, chip_DR{0.8,0.85,0.9,0.95}.*
 DATD = os.path.join(FIG_DIR, "derived")
 os.makedirs(DATD, exist_ok=True)
 
@@ -61,7 +61,7 @@ print(hist.to_string(index=False))
 rows = []
 for t in THRESHOLDS:
     tag = f"{t:.2f}".rstrip("0").rstrip(".")
-    ret = pd.read_csv(os.path.join(CHIP, f"chip_DR{tag}_v8.7.retention_summary.tsv"), sep="\t")
+    ret = pd.read_csv(os.path.join(CHIP, f"chip_DR{tag}.retention_summary.tsv"), sep="\t")
     for _, r in ret.iterrows():
         rows.append({
             "VariantClass": r["VariantClass"],
@@ -86,7 +86,7 @@ print(thr[thr.VariantClass != "ALL"][["VariantClass", "Threshold", "Retained_all
 # 3. per-sample table at DR2 >= 0.9
 # ---------------------------------------------------------------------------
 ps = pd.concat([
-    pd.read_csv(os.path.join(CHIP, f"chip_DR0.9_v8.7.{c}.per_sample.tsv"), sep="\t")
+    pd.read_csv(os.path.join(CHIP, f"chip_DR0.9.{c}.per_sample.tsv"), sep="\t")
     for c in ["snp", "indel", "sv"]
 ], ignore_index=True)
 ps["VariantClass"] = pd.Categorical(ps["VariantClass"], ["SNP", "INDEL", "SV"], ordered=True)
@@ -98,7 +98,7 @@ print("\nper-sample rows", len(ps), ps.groupby("VariantClass", observed=True).si
 # 4. per-site table at DR2 >= 0.9 and four-bin composition
 # ---------------------------------------------------------------------------
 site = pd.concat([
-    pd.read_csv(os.path.join(CHIP, f"chip_DR0.9_v8.7.{c}.per_site.tsv"), sep="\t",
+    pd.read_csv(os.path.join(CHIP, f"chip_DR0.9.{c}.per_site.tsv"), sep="\t",
                 usecols=["VariantClass", "GC", "Dosage_R2", "NRC"])
     for c in ["snp", "indel", "sv"]
 ], ignore_index=True)
@@ -123,7 +123,7 @@ site_bins.to_csv(os.path.join(DATD, "chip_site_bins.tsv"), sep="\t", index=False
 # ---------------------------------------------------------------------------
 # 5. MAF summary at DR2 >= 0.9
 # ---------------------------------------------------------------------------
-maf = pd.read_csv(os.path.join(CHIP, "chip_DR0.9_v8.7.maf_summary.tsv"), sep="\t")
+maf = pd.read_csv(os.path.join(CHIP, "chip_DR0.9.maf_summary.tsv"), sep="\t")
 maf.to_csv(os.path.join(DATD, "chip_maf_summary.tsv"), sep="\t", index=False)
 
 # ---------------------------------------------------------------------------

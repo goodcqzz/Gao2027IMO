@@ -1,6 +1,6 @@
 # =============================================================================
 # 00_theme.R  --  shared theme, palettes and output helpers
-# Benchmark figure for ChickenSVA lcWGS imputation (chr5, v8.8)
+# Benchmark figure for ChickenSVA lcWGS imputation (chr5)
 # Style: bold black Arial, white panel, thin black border, no grid.
 # =============================================================================
 suppressMessages({

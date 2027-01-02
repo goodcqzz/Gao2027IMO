@@ -22,10 +22,11 @@ Figure4/
 │   ├── 16_chr5_E_F.py          chr5 DR2 bins + threshold fold -> derived/chr5_*.tsv
 │   └── 10_supp_lcwgs_maf.R     supplementary MAF spectrum of lcWGS vs chip (Figure S2)
 ├── source_data/
-│   ├── per_sample/             chr5_v8.8.{all,sv,indel,snp}.per_sample.tsv,
-│   │                           chip_DR0.9_v8.7.per_sample.tsv
-│   └── summaries/              chr5_v8.8.maf_summary.tsv, chr5_v8.8.retention_summary.tsv,
-│                               chr5_v8.7.maf_summary.tsv
+│   ├── per_sample/             chr5.per_sample.tsv, chr5.{sv,indel,snp}.per_sample.tsv,
+│   │                           chip_DR0.9.per_sample.tsv
+│   └── summaries/              chr5.maf_summary.tsv, chr5.retention_summary.tsv,
+│                               chr5.maf_summary_6bins.tsv (same lcWGS summary in the six
+│                               0.05-wide MAF bins of the chip, used for Figure S2)
 ├── derived/                    plotting-ready tables (panel_*.tsv, chip_*.tsv, chr5_*.tsv)
 ├── tables/                     summary tables (Table_benchmark_summary.xlsx, Table_chip_summary.xlsx,
 │                               Table_S3_metric_distributions.xlsx/tsv, Table_chr5_thresholds.tsv, …)
@@ -43,14 +44,14 @@ Figure4/
 | **A** | lcWGS: cumulative mean accuracy of the 201 F2 samples ranked by GC (3 variant classes × 3 metrics) | `pA` | `derived/panel_A_curves.tsv` ← `01_prepare_data.R` |
 | **B** | lcWGS: per-sample GC / NRC / dosage R² boxplots (3 classes) | `pB` | `derived/panel_B_samples.tsv` ← `01_prepare_data.R` |
 | **C** | lcWGS: per-site accuracy-bin composition, 9 × 100% stacked bars (4 bins) | `pC` | `derived/panel_C_bins.tsv` ← `01_prepare_data.R` |
-| **D** | lcWGS: per-sample heatmap GC / NRC / dosage R² (raw values, sorted by GC) | `pD` | `source_data/per_sample/chr5_v8.8.per_sample.tsv` |
+| **D** | lcWGS: per-sample heatmap GC / NRC / dosage R² (raw values, sorted by GC) | `pD` | `source_data/per_sample/chr5.per_sample.tsv` |
 | **E** | Beagle DR² distribution of the 1,079,261 chr5 imputed sites, 10 bins | `pE` | `derived/chr5_dr2_hist.tsv` ← `16_chr5_E_F.py` |
 | **F** | Beagle DR² cut-offs: accuracy bars on the chr5 truth-overlap sites (GC / NRC / dosage R²) + fold = retained chr5 sites ÷ the 2,322 chr5 chip sites | `pF` | `derived/chr5_thresholds.tsv` ← `16_chr5_E_F.py` |
 | **G** | chip (DR² ≥ 0.90): cumulative mean accuracy of 201 samples (3 classes × 3 metrics) | `pG` | `derived/chip_per_sample.tsv` ← `06_chip_prepare.py` |
 | **H** | chip: per-sample boxplots (3 classes) | `pH` | `derived/chip_per_sample.tsv` |
 | **I** | chip: per-site accuracy-bin composition, 9 × 100% stacked bars | `pI` | `derived/chip_site_bins.tsv` ← `06_chip_prepare.py` |
-| **J** | chip: per-sample heatmap GC / NRC / dosage R² (sorted by GC) | `pJ` | `source_data/per_sample/chip_DR0.9_v8.7.per_sample.tsv` |
-| **K** | lcWGS (v8.8) vs chip (v8.7, DR² ≥ 0.90): 3 classes × 3 metrics | `pK` | `derived/chip_platform_comparison.tsv` ← `06_chip_prepare.py` |
+| **J** | chip: per-sample heatmap GC / NRC / dosage R² (sorted by GC) | `pJ` | `source_data/per_sample/chip_DR0.9.per_sample.tsv` |
+| **K** | lcWGS vs chip (DR² ≥ 0.90): 3 classes × 3 metrics | `pK` | `derived/chip_platform_comparison.tsv` ← `06_chip_prepare.py` |
 
 Output files (written by `save_main()` / `save_panel()`):
 
@@ -64,8 +65,8 @@ Output files (written by `save_main()` / `save_panel()`):
 
 | Item | Definition |
 |---|---|
-| lcWGS | benchmark set **v8.8**; 201 F2 validation samples; truth-overlap on chromosome 5 |
-| chip | **v8.7**, Beagle v5.2 DR² ≥ 0.90 filter; same 201 samples |
+| lcWGS | 1× low-coverage WGS imputation benchmark; 201 F2 validation samples; truth-overlap on chromosome 5 |
+| chip | SNP-chip imputation benchmark, Beagle v5.2 DR² ≥ 0.90 filter; same 201 samples |
 | chr5 benchmark | 1,079,261 imputed sites; 2,322 Shennong 1 40K chip sites on chr5 (G7b coordinates) — per-site panels C, E, F, I, K; fold denominator in F |
 | GC | genotype concordance |
 | NRC | non-reference genotype concordance |
@@ -101,9 +102,9 @@ To build `derived/` from the per-site benchmark tables (in `raw/`, see
 `raw/README.md`):
 
 ```bash
-Rscript code/01_prepare_data.R     # reads raw/chr5_v8.8.*.per_site.tsv
-python  code/06_chip_prepare.py    # reads raw/chip/All_DR2_type.tsv + chip_DR*_v8.7.*.tsv
-python  code/16_chr5_E_F.py        # reads raw/chip/All_DR2_type.tsv + chip_DR*_v8.7.retention_summary.tsv
+Rscript code/01_prepare_data.R     # reads raw/chr5.*.per_site.tsv
+python  code/06_chip_prepare.py    # reads raw/chip/All_DR2_type.tsv + chip_DR*.*.tsv
+python  code/16_chr5_E_F.py        # reads raw/chip/All_DR2_type.tsv + chip_DR*.retention_summary.tsv
 ```
 
 All scripts resolve their paths relative to their own location (`00_theme.R`

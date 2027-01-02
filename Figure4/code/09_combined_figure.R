@@ -24,7 +24,7 @@ setwd(FIG_DIR)
 lc_curve <- fread(file.path(DATD, "panel_A_curves.tsv"))
 lc_sample <- fread(file.path(DATD, "panel_B_samples.tsv"))
 lc_bins <- fread(file.path(DATD, "panel_C_bins.tsv"))
-lc_all <- fread(file.path(SRC_DIR, "per_sample", "chr5_v8.8.per_sample.tsv"))
+lc_all <- fread(file.path(SRC_DIR, "per_sample", "chr5.per_sample.tsv"))
 
 for (d in list(lc_curve, lc_sample)) {
   d[, `:=`(VariantClass = factor(VariantClass, levels = rev(CLASS)),
@@ -42,7 +42,7 @@ chr5_thr <- fread(file.path(DATD, "chr5_thresholds.tsv"))
 ch_ps <- fread(file.path(DATD, "chip_per_sample.tsv"))
 ch_bins <- fread(file.path(DATD, "chip_site_bins.tsv"))
 ch_comp <- fread(file.path(DATD, "chip_platform_comparison.tsv"))
-ch_all_ps <- fread(file.path(SRC_DIR, "per_sample", "chip_DR0.9_v8.7.per_sample.tsv"))
+ch_all_ps <- fread(file.path(SRC_DIR, "per_sample", "chip_DR0.9.per_sample.tsv"))
 
 ch_thr[, Threshold_f := factor(sprintf("%.2f", Threshold),
                                levels = sprintf("%.2f", c(0.80, 0.85, 0.90, 0.95)))]
@@ -245,7 +245,7 @@ pC <- make_stack(lc_bins)
 # =============================================================================
 # D. lcWGS 3-column heatmap, rows clustered
 # =============================================================================
-pD <- make_heat_raw(prep_heat_raw(file.path(SRC_DIR, "per_sample", "chr5_v8.8.per_sample.tsv")),
+pD <- make_heat_raw(prep_heat_raw(file.path(SRC_DIR, "per_sample", "chr5.per_sample.tsv")),
                    limits = c(0.85, 1.00), breaks = seq(0.85, 1.00, 0.05))
 
 # =============================================================================
@@ -388,7 +388,7 @@ pI <- make_stack(ch_bins)
 # =============================================================================
 # J. chip 3-column heatmap, rows clustered
 # =============================================================================
-pJ <- make_heat_raw(prep_heat_raw(file.path(SRC_DIR, "per_sample", "chip_DR0.9_v8.7.per_sample.tsv")),
+pJ <- make_heat_raw(prep_heat_raw(file.path(SRC_DIR, "per_sample", "chip_DR0.9.per_sample.tsv")),
                    limits = c(0.60, 1.00), breaks = seq(0.60, 1.00, 0.10))
 
 # =============================================================================
