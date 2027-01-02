@@ -1,6 +1,6 @@
 # raw/ — per-site benchmark tables
 
-`01_prepare_data.R`, `06_chip_prepare.py` and `14_genome_E_F.py` read the per-site
+`01_prepare_data.R`, `06_chip_prepare.py` and `16_chr5_E_F.py` read the per-site
 benchmark tables listed below and write the plotting tables in `../derived/`.
 Each table is 20–400 MB and is provided in the data release (figshare,
 <https://doi.org/10.6084/m9.figshare.35275294>); the scripts read them from this

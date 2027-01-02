@@ -16,7 +16,7 @@ CHIP = os.path.join(RAW, "chip")            # All_DR2_type.tsv, chip_DR{0.8,0.85
 DATD = os.path.join(FIG_DIR, "derived")
 os.makedirs(DATD, exist_ok=True)
 
-CHR5_CHIP_SITES = 2303      # original chip sites on chromosome 5 (chip1555.bim)
+CHR5_CHIP_SITES = 2322      # Shennong 1 40K chip sites on chromosome 5 (G7b)
 THRESHOLDS = [0.80, 0.85, 0.90, 0.95]
 
 # ---------------------------------------------------------------------------

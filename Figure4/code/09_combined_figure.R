@@ -4,8 +4,8 @@
 # B  lcWGS: 3 rows, 3 metric boxplots
 # C  lcWGS: 3 x 3 100% stacked bars of per-site accuracy bins
 # D  lcWGS: 3-column sample heatmap (GC/NRC/Dosage R2), rows sorted by GC
-# E  genome-wide: 10-bin Beagle DR2 distribution
-# F  genome-wide fold + accuracy bars (accuracy on chr5 truth)
+# E  chr5: 10-bin Beagle DR2 distribution (denominator = all chr5 imputed sites)
+# F  chr5 fold (retained / 2,322 chr5 chip sites) + accuracy bars
 # G  chip: 3 rows cumulative sample curves
 # H  chip: 3 rows, 3 metric boxplots
 # I  chip: 3 x 3 100% stacked bars of per-site accuracy bins
@@ -37,8 +37,8 @@ lc_bins[, `:=`(VariantClass = factor(VariantClass, levels = rev(CLASS)),
 # ---- chip -------------------------------------------------------------------
 ch_hist <- fread(file.path(DATD, "chip_dr2_hist.tsv"))
 ch_thr <- fread(file.path(DATD, "chip_thresholds.tsv"))
-genome_hist <- fread(file.path(DATD, "genome_dr2_hist.tsv"))
-genome_thr <- fread(file.path(DATD, "genome_thresholds.tsv"))
+chr5_hist <- fread(file.path(DATD, "chr5_dr2_hist.tsv"))
+chr5_thr <- fread(file.path(DATD, "chr5_thresholds.tsv"))
 ch_ps <- fread(file.path(DATD, "chip_per_sample.tsv"))
 ch_bins <- fread(file.path(DATD, "chip_site_bins.tsv"))
 ch_comp <- fread(file.path(DATD, "chip_platform_comparison.tsv"))
@@ -211,7 +211,7 @@ pB <- ggplot(lc_sample, aes(Metric, Value, fill = Metric)) +
   geom_hline(yintercept = 0.90, linetype = "dashed", colour = GRY, linewidth = 0.22) +
   geom_boxplot(width = 0.58, outlier.shape = NA, colour = "black",
                linewidth = 0.20, alpha = 0.80) +
-  geom_point(position = position_jitter(width = 0.12), size = 0.18,
+  geom_point(position = position_jitter(width = 0.12, seed = 1), size = 0.18,
              alpha = 0.24, colour = "black", stroke = 0,
              show.legend = FALSE) +
   stat_summary(fun = mean, geom = "point", shape = 23, size = 0.7,
@@ -249,27 +249,27 @@ pD <- make_heat_raw(prep_heat_raw(file.path(SRC_DIR, "per_sample", "chr5_v8.8.pe
                    limits = c(0.85, 1.00), breaks = seq(0.85, 1.00, 0.05))
 
 # =============================================================================
-# E. genome-wide 10-bin DR2 distribution (all imputed sites)
+# E. chr5 10-bin DR2 distribution (all chr5 imputed sites)
 # =============================================================================
-e_dat <- copy(genome_hist)
+e_dat <- copy(chr5_hist)
 e_dat[, bin := factor(bin, levels = c("0.0-0.1", "0.1-0.2", "0.2-0.3",
                                       "0.3-0.4", "0.4-0.5", "0.5-0.6",
                                       "0.6-0.7", "0.7-0.8", "0.8-0.9", "0.9-1.0"))]
 colors_dr2 <- c("#A50026", "#D73027", "#F46D43", "#FDAE61", "#FEE08B",
                 "#D9EF8B", "#A6D96A", "#66BD63", "#1A9850", "#006837")
 
-pE <- ggplot(e_dat, aes(bin, n / 1e6, fill = bin)) +
+pE <- ggplot(e_dat, aes(bin, n / 1e5, fill = bin)) +
   geom_col(width = 0.82, colour = "white", linewidth = 0.25) +
-  geom_text(aes(label = sprintf("%.2fM\n%.1f%%", n / 1e6, pct)),
+  geom_text(aes(label = sprintf("%.0fk\n%.1f%%", n / 1e3, pct)),
             vjust = -0.15, size = 1.55, lineheight = 0.85,
             family = "Arial", fontface = "bold") +
   scale_fill_manual(values = setNames(colors_dr2, levels(e_dat$bin)),
                     guide = "none") +
-  scale_y_continuous(limits = c(0, 4.0), breaks = seq(0, 4, 1),
-                     labels = number_format(accuracy = 1),
+  scale_y_continuous(limits = c(0, 2.8), breaks = seq(0, 2.5, 0.5),
+                     labels = number_format(accuracy = 0.1),
                      expand = expansion(mult = c(0, 0.02))) +
   scale_x_discrete(expand = expansion(add = 0.35)) +
-  labs(x = "Beagle DR\u00b2 bin", y = "Variants (\u00d710\u2076)") +
+  labs(x = "Beagle DR\u00b2 bin", y = "Variants (\u00d710\u2075)") +
   theme_R(7.5) +
   theme(axis.text.x = element_text(size = 5.2),
         axis.text.y = element_text(margin = margin(r = 0.2)),
@@ -279,15 +279,15 @@ pE <- ggplot(e_dat, aes(bin, n / 1e6, fill = bin)) +
         plot.margin = margin(0.6, 1.0, 0.6, 0.2, "mm"))
 
 # =============================================================================
-# F. genome-wide fold + threshold accuracy (accuracy on chr5 truth overlap)
+# F. chr5 fold + threshold accuracy (accuracy on chr5 truth overlap)
 # =============================================================================
-g_all <- copy(genome_thr)
+g_all <- copy(chr5_thr)
 g_all[, Threshold_f := factor(sprintf("%.2f", Threshold),
                               levels = sprintf("%.2f", c(0.80, 0.85, 0.90, 0.95)))]
 g_bar <- melt(g_all, id.vars = c("Threshold", "Threshold_f"),
               measure.vars = METRIC, variable.name = "Metric", value.name = "Value")
 g_bar[, Metric := factor(Metric, levels = METRIC)]
-FOLD_MAX <- 120
+FOLD_MAX <- 130
 g_all[, FoldY := Fold / FOLD_MAX]
 
 pF <- ggplot(g_bar, aes(Threshold_f, Value, fill = Metric)) +
@@ -310,7 +310,7 @@ pF <- ggplot(g_bar, aes(Threshold_f, Value, fill = Metric)) +
                      labels = number_format(accuracy = 0.1),
                      sec.axis = sec_axis(~ . * FOLD_MAX,
                                          breaks = seq(0, 120, 30),
-                                         name = "Fold (genome / 39,133)")) +
+                                         name = "Fold")) +
   labs(x = "Beagle DR\u00b2 cut-off", y = "Accuracy") +
   theme_R(7.5) +
   theme(legend.position = "top", legend.direction = "horizontal",
@@ -354,7 +354,7 @@ pH <- ggplot(ch_long, aes(Metric, Value, fill = Metric)) +
   geom_hline(yintercept = 0.90, linetype = "dashed", colour = GRY, linewidth = 0.22) +
   geom_boxplot(width = 0.58, outlier.shape = NA, colour = "black",
                linewidth = 0.20, alpha = 0.80) +
-  geom_point(position = position_jitter(width = 0.12), size = 0.18,
+  geom_point(position = position_jitter(width = 0.12, seed = 1), size = 0.18,
              alpha = 0.24, colour = "black", stroke = 0,
              show.legend = FALSE) +
   stat_summary(fun = mean, geom = "point", shape = 23, size = 0.7,
