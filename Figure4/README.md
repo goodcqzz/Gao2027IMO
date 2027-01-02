@@ -15,8 +15,7 @@ built are described in [`raw/README.md`](raw/README.md).
 Figure4/
 ├── code/
 │   ├── 00_theme.R              shared theme, palettes, save_main()/save_panel()
-│   ├── 09_combined_figure.R    ★ assembles panels A–K -> figure/Fig4_benchmark_combined.*,
-│   │                             figure/Figure4.Pub.{pdf,png,jpg}
+│   ├── 09_combined_figure.R    ★ assembles panels A–K -> figure/Fig4_benchmark_combined.*
 │   ├── 01_prepare_data.R       lcWGS per-sample/per-site tables -> derived/panel_*.tsv
 │   ├── 06_chip_prepare.py      chip tables -> derived/chip_*.tsv
 │   ├── 16_chr5_E_F.py          chr5 DR2 bins + threshold fold -> derived/chr5_*.tsv
@@ -30,8 +29,8 @@ Figure4/
 ├── derived/                    plotting-ready tables (panel_*.tsv, chip_*.tsv, chr5_*.tsv)
 ├── tables/                     summary tables (Table_benchmark_summary.xlsx, Table_chip_summary.xlsx,
 │                               Table_S3_metric_distributions.xlsx/tsv, Table_chr5_thresholds.tsv, …)
-├── figure/                     Fig4_benchmark_combined.{pdf,png}, figure/panels/Combined_*.{pdf,png},
-│                               Figure4.Pub.{pdf,png,jpg} (the figure)
+├── figure/                     Figure4.Pub.jpg / .pdf (the figure), Fig4_benchmark_combined.{pdf,png},
+│                               figure/panels/Combined_*.{pdf,png}
 └── raw/                        README describing the per-site benchmark tables
 ```
 
@@ -55,8 +54,7 @@ Figure4/
 
 Output files (written by `save_main()` / `save_panel()`):
 
-- `figure/Figure4.Pub.pdf`, `.png` and `.jpg` — the figure, 210 × 204 mm, 500 dpi.
-- `figure/Fig4_benchmark_combined.pdf` and `.png` — the same layout at 210 × 210 mm, 500 dpi.
+- `figure/Fig4_benchmark_combined.pdf` and `.png` — composite of panels A–K, 210 × 210 mm, 500 dpi.
 - `figure/panels/Combined_{A..K}_*.{pdf,png}` — the single panels.
 
 ---
@@ -90,7 +88,6 @@ From the `Figure4/` directory:
 ```bash
 # main figure A–K (about 20 s)
 # -> figure/Fig4_benchmark_combined.{pdf,png}
-# -> figure/Figure4.Pub.{pdf,png,jpg}
 # -> figure/panels/Combined_*.{pdf,png}
 Rscript code/09_combined_figure.R
 

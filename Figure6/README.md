@@ -21,7 +21,7 @@ Figure6/
 └── figure/
     ├── Figure6D_Manhattan.*, Figure6E_Scatter.*, Figure6F_Ridge.*   single panels
     ├── Figure6_D_E_F.*                           D (top) + E | F (bottom)
-    └── Figure6.Pub.jpg                           the figure
+    └── Figure6.Pub.jpg / .pdf           the figure
 ```
 
 ## Panel ↔ code ↔ data

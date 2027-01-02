@@ -448,9 +448,6 @@ fig <- pA + pB + pC + pD + pE + pF + pG + pH + pI + pJ + pK +
         plot.tag.position = c(0.005, 0.995))
 
 save_main(fig, "Fig4_benchmark_combined", 210, 210, dpi = 500)
-save_main(fig, "Figure4.Pub", 210, 204, dpi = 500)
-ggsave(file.path(OUTD, "Figure4.Pub.jpg"), fig, width = 210, height = 204,
-       units = "mm", dpi = 500, device = ragg::agg_jpeg, quality = 95, bg = "white")
 
 save_panel(pA, "Combined_A_lcWGS_curves", 88.8, 63)
 save_panel(pB, "Combined_B_lcWGS_boxes", 32.3, 63)
